@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PetSmart — Care That Goes Beyond the Bowl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & TOKENS ─────────────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  /* PetSmart original palette */
+  --navy:        #0061af;
+  --navy-mid:    #0074cc;
+  --cream:       #f4f5f7;
+  --cream-deep:  #eaebee;
+  --amber:       #e4002b;
+  --amber-light: #fce8ec;
+  --amber-vivid: #e4002b;
+  --sage:        #0061af;
+  --sage-light:  #e6f0fa;
+  --sage-mid:    #b3d0ee;
+  --ink:         #1a1a1a;
+  --muted:       #6b7280;
+  --line:        #e5e7eb;
+  --white:       #ffffff;
+
+  /* Type scale */
+  --text-xs:   12px;
+  --text-sm:   14px;
+  --text-base: 16px;
+  --text-lg:   18px;
+  --text-xl:   22px;
+  --text-2xl:  28px;
+  --text-3xl:  38px;
+  --text-4xl:  52px;
+  --text-5xl:  72px;
+  --text-6xl:  96px;
+
+  /* Spacing */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;  --sp-10: 40px;
+  --sp-12: 48px; --sp-16: 64px; --sp-20: 80px; --sp-24: 96px;
+
+  /* Easing */
+  --ease-out:       cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out:    cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Shadows */
+  --shadow-sm:  0 1px 3px rgba(13,31,60,.06), 0 1px 2px rgba(13,31,60,.04);
+  --shadow-md:  0 4px 16px rgba(13,31,60,.10), 0 2px 4px rgba(13,31,60,.06);
+  --shadow-lg:  0 16px 48px rgba(13,31,60,.14), 0 4px 12px rgba(13,31,60,.08);
+  --shadow-xl:  0 32px 80px rgba(13,31,60,.18), 0 8px 24px rgba(13,31,60,.10);
+}
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: var(--text-base);
+  color: var(--ink);
+  background: var(--cream);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { text-decoration: none; color: inherit; }
+img { display: block; max-width: 100%; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 var(--sp-8); }
+
+/* ── SCROLL REVEAL ──────────────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+}
+.reveal.in { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.08s; }
+.reveal-delay-2 { transition-delay: 0.16s; }
+.reveal-delay-3 { transition-delay: 0.24s; }
+.reveal-delay-4 { transition-delay: 0.32s; }
+.reveal-delay-5 { transition-delay: 0.40s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ── PROMO BAR ──────────────────────────────────────────────────────────── */
+.promo {
+  background: var(--navy);
+  color: rgba(255,255,255,.88);
+  text-align: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: var(--sp-3) var(--sp-4);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.promo a { color: var(--amber-vivid); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── HEADER ─────────────────────────────────────────────────────────────── */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(250,247,241,.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow 0.3s var(--ease-out);
+}
+.header.scrolled { box-shadow: var(--shadow-md); }
+.header-inner {
+  display: flex; align-items: center; gap: var(--sp-6);
+  padding: var(--sp-4) var(--sp-8); max-width: 1280px; margin: 0 auto;
+}
+.logo {
+  font-family: 'Inter', sans-serif; font-weight: 900;
+  font-size: 22px; letter-spacing: -1px; white-space: nowrap;
+  flex-shrink: 0;
+}
+.logo .pet   { color: var(--navy); }
+.logo .smart { color: var(--amber); }
+
+.search {
+  flex: 1; max-width: 560px; position: relative;
+}
+.search input {
+  width: 100%; padding: 11px 48px 11px 18px;
+  border: 1.5px solid var(--line); border-radius: 100px;
+  font-size: var(--text-sm); font-family: inherit;
+  background: var(--white); outline: none; color: var(--ink);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search input:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(13,31,60,.1);
+}
+.search input::placeholder { color: var(--muted); }
+.search .sbtn {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: var(--navy);
+  display: flex; align-items: center;
+  transition: color 0.2s;
+}
+.search .sbtn:hover { color: var(--amber); }
+
+.header-actions { display: flex; align-items: center; gap: var(--sp-5); margin-left: auto; }
+.hbtn {
+  display: flex; flex-direction: column; align-items: center;
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  cursor: pointer; gap: 3px;
+  transition: color 0.2s;
+}
+.hbtn:hover { color: var(--navy); }
+.hbtn svg { width: 22px; height: 22px; }
+.cart-btn { position: relative; }
+.cart-badge {
+  position: absolute; top: -4px; right: -6px;
+  background: var(--amber); color: var(--white);
+  font-size: 10px; font-weight: 700;
+  width: 16px; height: 16px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── NAV ────────────────────────────────────────────────────────────────── */
+.nav { background: var(--navy); }
+.nav-inner {
+  display: flex; max-width: 1280px; margin: 0 auto;
+  padding: 0 var(--sp-8);
+}
+.nav a {
+  color: rgba(255,255,255,.78); font-size: var(--text-sm); font-weight: 500;
+  padding: var(--sp-3) var(--sp-4); display: inline-block;
+  position: relative; white-space: nowrap;
+  transition: color 0.2s;
+}
+.nav a::after {
+  content: ''; position: absolute; left: var(--sp-4); right: var(--sp-4); bottom: 0;
+  height: 2px; background: var(--amber-vivid);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.25s var(--ease-out);
+}
+.nav a:hover { color: #fff; }
+.nav a:hover::after { transform: scaleX(1); }
+
+/* ── HERO ───────────────────────────────────────────────────────────────── */
+.hero {
+  display: grid; grid-template-columns: 48% 52%;
+  min-height: 88vh; overflow: hidden;
+}
+.hero-left {
+  background: var(--navy);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: var(--sp-24) var(--sp-16) var(--sp-24) calc(var(--sp-24) + (100vw - 1280px)/2);
+  position: relative; z-index: 2;
+}
+@media (max-width: 1280px) { .hero-left { padding-left: var(--sp-16); } }
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: rgba(255,255,255,.75);
+  margin-bottom: var(--sp-6);
+  opacity: 0; transform: translateY(16px);
+  animation: heroIn 0.7s 0.1s var(--ease-out) forwards;
+}
+.hero-eyebrow::before {
+  content: ''; width: 24px; height: 2px; background: rgba(255,255,255,.5);
+  flex-shrink: 0;
+}
+
+.hero h1 {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(52px, 6vw, 86px);
+  font-weight: 900; line-height: 1.01; letter-spacing: -2px;
+  color: var(--white); margin-bottom: var(--sp-6);
+  opacity: 0; transform: translateY(24px);
+  animation: heroIn 0.75s 0.2s var(--ease-out) forwards;
+}
+.hero h1 em {
+  font-style: italic; color: rgba(255,255,255,.75);
+}
+
+.hero-sub {
+  font-size: var(--text-lg); line-height: 1.65; color: rgba(255,255,255,.8);
+  max-width: 400px; margin-bottom: var(--sp-10);
+  opacity: 0; transform: translateY(20px);
+  animation: heroIn 0.7s 0.32s var(--ease-out) forwards;
+}
+
+.hero-actions {
+  display: flex; gap: var(--sp-3); align-items: center;
+  opacity: 0; transform: translateY(16px);
+  animation: heroIn 0.7s 0.44s var(--ease-out) forwards;
+}
+.btn-primary {
+  background: var(--white); color: var(--navy);
+  font-weight: 700; font-size: var(--text-sm); letter-spacing: 0.02em;
+  padding: 14px 32px; border-radius: 100px; border: none; cursor: pointer;
+  transition: background 0.25s, transform 0.18s var(--ease-out), box-shadow 0.25s;
+  box-shadow: 0 4px 16px rgba(0,0,0,.2);
+}
+.btn-primary:hover { background: #f0f4ff; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.btn-primary:active { transform: scale(0.97); }
+.btn-ghost {
+  background: none; border: 1.5px solid rgba(255,255,255,.4); color: var(--white);
+  font-weight: 600; font-size: var(--text-sm);
+  padding: 13px 28px; border-radius: 100px; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,.8); background: rgba(255,255,255,.1); }
+
+.hero-trust {
+  margin-top: var(--sp-12); display: flex; align-items: center; gap: var(--sp-4);
+  font-size: var(--text-xs); color: var(--muted); font-weight: 500;
+  opacity: 0; animation: heroIn 0.7s 0.56s var(--ease-out) forwards;
+}
+.trust-item { display: flex; align-items: center; gap: var(--sp-2); }
+.trust-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
+
+.hero-right {
+  position: relative; overflow: hidden;
+}
+.hero-photo {
+  width: 100%; height: 100%;
+  background-image: url('https://images.unsplash.com/photo-1552053831-71594a27632d?w=1400&q=85&auto=format&fit=crop');
+  background-size: cover; background-position: center 30%;
+  transform: scale(1.04);
+  animation: heroPhoto 1.2s 0.1s var(--ease-out) forwards;
+}
+.hero-disc {
+  position: absolute; bottom: var(--sp-10); left: var(--sp-10); z-index: 3;
+  background: var(--white); border-radius: 16px;
+  padding: var(--sp-4) var(--sp-5); box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: var(--sp-3);
+  opacity: 0; transform: translateY(16px);
+  animation: heroIn 0.6s 0.8s var(--ease-out) forwards;
+}
+.hero-disc .pct {
+  font-family: 'Inter', sans-serif;
+  font-size: 34px; font-weight: 900; color: var(--navy); line-height: 1;
+}
+.hero-disc .off {
+  font-size: var(--text-xs); font-weight: 700; color: var(--amber);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.hero-disc .desc {
+  font-size: var(--text-xs); color: var(--muted); margin-top: 2px;
+  max-width: 130px; line-height: 1.4;
+}
+
+@keyframes heroIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes heroPhoto { to { transform: scale(1); } }
+
+/* ── SECTION BASE ───────────────────────────────────────────────────────── */
+.section { padding: var(--sp-20) 0; }
+.section-label {
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--amber); margin-bottom: var(--sp-3);
+}
+.section-title {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(var(--text-3xl), 4vw, 52px);
+  font-weight: 900; letter-spacing: -1.5px; color: var(--navy);
+  line-height: 1.08;
+}
+.section-sub {
+  color: var(--muted); font-size: var(--text-lg); margin-top: var(--sp-3);
+  max-width: 480px; line-height: 1.6;
+}
+.section-header { margin-bottom: var(--sp-10); }
+
+/* ── SHOP BY PET ────────────────────────────────────────────────────────── */
+.pets-section { background: var(--white); }
+.pets-grid {
+  display: flex; justify-content: center;
+  gap: var(--sp-8); flex-wrap: wrap;
+}
+.pet-card {
+  display: flex; flex-direction: column; align-items: center;
+  cursor: pointer; gap: var(--sp-3); width: 110px;
+  transition: transform 0.25s var(--ease-out);
+}
+.pet-card:hover { transform: translateY(-6px); }
+
+.pet-circle-wrap {
+  width: 110px; height: 110px; border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  transition: box-shadow 0.25s;
+}
+.pet-card:hover .pet-circle-wrap {
+  box-shadow: 0 10px 28px rgba(0,97,175,.28);
+}
+.pet-circle-wrap img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s var(--ease-out);
+}
+.pet-card:hover .pet-circle-wrap img { transform: scale(1.08); }
+
+.pet-name {
+  font-size: var(--text-sm); font-weight: 700;
+  color: var(--navy); text-align: center;
+}
+.pet-count {
+  font-size: 11px; color: var(--muted);
+  text-align: center; margin-top: -6px;
+}
+
+/* ── EDITORIAL BANNER ───────────────────────────────────────────────────── */
+.band {
+  background: var(--navy);
+  padding: var(--sp-8) 0;
+  overflow: hidden;
+}
+.band-track {
+  display: flex; gap: var(--sp-8); white-space: nowrap;
+  animation: marquee 28s linear infinite;
+}
+.band-item {
+  display: flex; align-items: center; gap: var(--sp-4);
+  font-family: 'Inter', sans-serif;
+  font-size: var(--text-xl); font-style: italic; color: rgba(255,255,255,.55);
+  flex-shrink: 0;
+}
+.band-item::before {
+  content: '✦'; font-style: normal; font-family: 'Inter';
+  color: var(--amber); font-size: 12px;
+}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ── DEALS GRID ─────────────────────────────────────────────────────────── */
+.deals-section { background: var(--cream); }
+.deals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-5); }
+.deal-card {
+  background: var(--white); border-radius: 20px; overflow: hidden;
+  border: 1px solid var(--line);
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s;
+  cursor: pointer;
+}
+.deal-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-xl); }
+.deal-img {
+  height: 200px; overflow: hidden; position: relative;
+}
+.deal-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease-out); }
+.deal-card:hover .deal-img img { transform: scale(1.06); }
+.deal-tag {
+  position: absolute; top: var(--sp-4); left: var(--sp-4);
+  background: var(--navy); color: var(--white);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; padding: 4px 12px; border-radius: 100px;
+}
+.deal-body { padding: var(--sp-6); }
+.deal-savings {
+  font-family: 'Inter', sans-serif;
+  font-size: var(--text-2xl); font-weight: 900; color: var(--amber);
+  margin-bottom: var(--sp-2);
+}
+.deal-desc { font-size: var(--text-sm); color: var(--muted); line-height: 1.5; margin-bottom: var(--sp-4); }
+.deal-link {
+  font-size: var(--text-sm); font-weight: 700; color: var(--navy);
+  display: flex; align-items: center; gap: var(--sp-2);
+  transition: gap 0.2s;
+}
+.deal-card:hover .deal-link { gap: var(--sp-3); }
+
+/* ── MORE DEALS ROW ─────────────────────────────────────────────────────── */
+.more-deals { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-4); margin-top: var(--sp-5); }
+.mini-deal {
+  background: var(--white); border-radius: 16px;
+  border: 1px solid var(--line); padding: var(--sp-6);
+  display: flex; flex-direction: column; align-items: flex-start;
+  cursor: pointer; transition: transform 0.22s var(--ease-out), box-shadow 0.22s;
+}
+.mini-deal:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.mini-pct {
+  font-family: 'Inter', sans-serif; font-weight: 900;
+  font-size: var(--text-4xl); color: var(--navy);
+  line-height: 1; margin-bottom: var(--sp-1);
+}
+.mini-off { font-size: var(--text-xs); font-weight: 700; color: var(--amber); text-transform: uppercase; letter-spacing: 0.08em; }
+.mini-desc { font-size: var(--text-sm); color: var(--muted); margin-top: var(--sp-3); line-height: 1.4; }
+
+/* ── NUTRITION / WELLNESS ───────────────────────────────────────────────── */
+.nutrition-section {
+  background: var(--sage-light);
+  position: relative; overflow: hidden;
+}
+.nutrition-section::before {
+  content: '';
+  position: absolute; top: -80px; right: -80px;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(61,107,74,.12), transparent 70%);
+  pointer-events: none;
+}
+.nutrition-inner {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-16); align-items: center;
+}
+.nutrition-copy .section-title { color: var(--sage); }
+.nutrition-copy .section-label { color: var(--sage); }
+.nutrition-copy .section-sub { max-width: 380px; }
+.nutrition-link {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  font-size: var(--text-sm); font-weight: 700; color: var(--sage);
+  margin-top: var(--sp-8); border-bottom: 2px solid var(--sage-mid);
+  padding-bottom: 2px; transition: gap 0.2s, border-color 0.2s;
+}
+.nutrition-link:hover { gap: var(--sp-3); border-color: var(--sage); }
+
+.nutrition-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-4); }
+.nutr-card {
+  background: var(--white); border-radius: 16px; overflow: hidden;
+  box-shadow: var(--shadow-sm); cursor: pointer;
+  transition: transform 0.22s var(--ease-out), box-shadow 0.22s;
+}
+.nutr-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.nutr-img { height: 120px; overflow: hidden; }
+.nutr-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s var(--ease-out); }
+.nutr-card:hover .nutr-img img { transform: scale(1.08); }
+.nutr-body { padding: var(--sp-4); }
+.nutr-title { font-size: var(--text-sm); font-weight: 700; color: var(--navy); }
+.nutr-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ── SERVICES ───────────────────────────────────────────────────────────── */
+.services-section { background: var(--white); }
+.services-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-5); }
+.svc-card {
+  border-radius: 16px; overflow: hidden; cursor: pointer;
+  border: 1px solid var(--line);
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s;
+}
+.svc-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-xl); }
+.svc-img { height: 180px; overflow: hidden; }
+.svc-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease-out); }
+.svc-card:hover .svc-img img { transform: scale(1.07); }
+.svc-body { padding: var(--sp-5); background: var(--white); }
+.svc-name { font-size: var(--text-base); font-weight: 700; color: var(--navy); }
+.svc-desc { font-size: var(--text-xs); color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+/* ── BRANDS ─────────────────────────────────────────────────────────────── */
+.brands-section { background: var(--cream-deep); }
+.brands-row {
+  display: flex; flex-wrap: wrap; gap: var(--sp-3);
+  justify-content: center; margin-top: var(--sp-8);
+}
+.brand-pill {
+  border: 1.5px solid var(--line); border-radius: 100px;
+  padding: var(--sp-3) var(--sp-6); background: var(--white);
+  font-size: var(--text-sm); font-weight: 700; color: var(--navy);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.18s var(--ease-out);
+}
+.brand-pill:hover { border-color: var(--navy); background: var(--navy); color: var(--white); transform: translateY(-2px); }
+
+/* ── ANY WAY ────────────────────────────────────────────────────────────── */
+.anyway-section { background: var(--navy); }
+.anyway-section .section-label { color: var(--amber); }
+.anyway-section .section-title { color: var(--white); }
+.ways-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-5); margin-top: var(--sp-10); }
+.way-card {
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px; padding: var(--sp-8) var(--sp-6);
+  transition: background 0.2s, transform 0.22s var(--ease-out);
+  cursor: pointer;
+}
+.way-card:hover { background: rgba(255,255,255,.1); transform: translateY(-4px); }
+.way-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: rgba(212,144,10,.2); display: flex; align-items: center; justify-content: center;
+  margin-bottom: var(--sp-5); font-size: 22px;
+}
+.way-title { font-size: var(--text-lg); font-weight: 700; color: var(--white); margin-bottom: var(--sp-2); }
+.way-desc { font-size: var(--text-sm); color: rgba(255,255,255,.55); line-height: 1.6; }
+
+/* ── FOOTER ─────────────────────────────────────────────────────────────── */
+footer {
+  background: #080f1e; color: rgba(255,255,255,.55);
+  padding: var(--sp-16) 0 var(--sp-10);
+}
+.footer-top {
+  display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: var(--sp-12);
+  padding-bottom: var(--sp-12); border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.footer-brand .logo { margin-bottom: var(--sp-4); }
+.footer-brand p {
+  font-size: var(--text-sm); line-height: 1.7;
+  color: rgba(255,255,255,.4); max-width: 280px;
+}
+.footer-col h5 {
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: rgba(255,255,255,.8);
+  margin-bottom: var(--sp-5);
+}
+.footer-col a {
+  display: block; font-size: var(--text-sm); color: rgba(255,255,255,.45);
+  margin-bottom: var(--sp-3); line-height: 1.4;
+  transition: color 0.2s;
+}
+.footer-col a:hover { color: var(--white); }
+.footer-bottom {
+  margin-top: var(--sp-8);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: var(--text-xs); color: rgba(255,255,255,.3);
+  flex-wrap: wrap; gap: var(--sp-4);
+}
+.footer-bottom .logo { font-size: 18px; }
+
+/* ── RESPONSIVE ─────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; min-height: auto; }
+  .hero-left { padding: var(--sp-16) var(--sp-8); }
+  .hero-right { height: 60vw; }
+  .pets-grid { grid-template-columns: repeat(4, 1fr); }
+  .deals-grid { grid-template-columns: repeat(2, 1fr); }
+  .nutrition-inner { grid-template-columns: 1fr; }
+  .services-grid { grid-template-columns: repeat(3, 1fr); }
+  .ways-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-top { grid-template-columns: 1fr 1fr; gap: var(--sp-8); }
+}
+@media (max-width: 680px) {
+  .wrap { padding: 0 var(--sp-5); }
+  .header-inner { padding: var(--sp-3) var(--sp-5); gap: var(--sp-4); }
+  .nav-inner { overflow-x: auto; padding: 0 var(--sp-5); }
+  .hero-left { padding: var(--sp-10) var(--sp-5); }
+  .hero h1 { font-size: 44px; }
+  .pets-grid { grid-template-columns: repeat(4, 1fr); }
+  .deals-grid, .more-deals, .services-grid, .ways-grid { grid-template-columns: repeat(2, 1fr); }
+  .nutrition-cards { grid-template-columns: repeat(2, 1fr); }
+  .footer-top { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- PROMO -->
+<div class="promo">
+  Free same-day delivery on orders $50+ through July 5 — <a href="#">see terms</a>
+</div>
+
+<!-- HEADER -->
+<header class="header" id="header">
+  <div class="header-inner">
+    <div class="logo"><span class="pet">PET</span><span class="smart">SMART</span></div>
+    <div class="search">
+      <input type="text" placeholder="Search for food, toys, grooming…" aria-label="Search products"/>
+      <button class="sbtn" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+        </svg>
+      </button>
+    </div>
+    <div class="header-actions">
+      <div class="hbtn" role="button" aria-label="Sign in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Sign In
+      </div>
+      <div class="hbtn cart-btn" role="button" aria-label="Cart, 0 items">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="cart-badge">0</span>
+        Cart
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="#">Shop by brand</a>
+    <a href="#">Shop by pet</a>
+    <a href="#">Pet Services</a>
+    <a href="#">Learning</a>
+    <a href="#">Deals</a>
+    <a href="#">New Pet</a>
+    <a href="#">Pharmacy</a>
+    <a href="#">Find a Store</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" aria-label="Hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Summer Sale — Up to 40% off</div>
+    <h1>Care that goes <em>beyond</em> the bowl.</h1>
+    <p class="hero-sub">Expert nutrition, trusted services, and everything your pet needs to thrive — all in one place.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">Shop now</button>
+      <button class="btn-ghost">Explore services</button>
+    </div>
+    <div class="hero-trust">
+      <div class="trust-item">1,600+ stores</div>
+      <div class="trust-dot"></div>
+      <div class="trust-item">Same-day delivery</div>
+      <div class="trust-dot"></div>
+      <div class="trust-item">11.7M lives saved 🐾</div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-photo" role="img" aria-label="Happy golden retriever"></div>
+    <div class="hero-disc">
+      <div>
+        <div class="pct">15%</div>
+        <div class="off">Off</div>
+      </div>
+      <div>
+        <div class="desc">Orders $50+ through July 5</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOP BY PET -->
+<section class="section pets-section">
+  <div class="wrap">
+    <div class="section-header reveal" style="text-align:center;">
+      <div class="section-label" style="text-align:center;">Browse by companion</div>
+      <h2 class="section-title" style="text-align:center;">Shop by pet</h2>
+    </div>
+    <div class="pets-grid">
+      <div class="pet-card reveal reveal-delay-1">
+        <div class="pet-circle-wrap"><img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=400&q=75&auto=format&fit=crop" alt="Dog" style="object-position:center 20%;"/></div>
+        <div class="pet-name">Dog</div><div class="pet-count">2,400+ items</div>
+      </div>
+      <div class="pet-card reveal reveal-delay-2">
+        <div class="pet-circle-wrap"><img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=75&auto=format&fit=crop" alt="Cat" style="object-position:center 15%;"/></div>
+        <div class="pet-name">Cat</div><div class="pet-count">1,800+ items</div>
+      </div>
+      <div class="pet-card reveal reveal-delay-3">
+        <div class="pet-circle-wrap"><img src="https://images.unsplash.com/photo-1524704796725-9fc3044a58b2?w=400&q=75&auto=format&fit=crop" alt="Fish" style="object-position:center 35%;"/></div>
+        <div class="pet-name">Fish</div><div class="pet-count">900+ items</div>
+      </div>
+      <div class="pet-card reveal reveal-delay-4">
+        <div class="pet-circle-wrap"><img src="https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=400&q=75&auto=format&fit=crop" alt="Bird" style="object-position:center 10%;"/></div>
+        <div class="pet-name">Bird</div><div class="pet-count">600+ items</div>
+      </div>
+      <div class="pet-card reveal reveal-delay-5">
+        <div class="pet-circle-wrap"><img src="https://images.unsplash.com/photo-1531386151447-fd76ad50012f?w=400&q=75&auto=format&fit=crop" alt="Reptile" style="object-position:center 5%;"/></div>
+        <div class="pet-name">Reptile</div><div class="pet-count">400+ items</div>
+      </div>
+      <div class="pet-card reveal reveal-delay-1">
+        <div class="pet-circle-wrap"><img src="https://images.unsplash.com/photo-1425082661705-1834bfd09dca?w=400&q=75&auto=format&fit=crop" alt="Small Pet" style="object-position:center 0%;"/></div>
+        <div class="pet-name">Small Pet</div><div class="pet-count">500+ items</div>
+      </div>
+      <div class="pet-card reveal reveal-delay-2">
+        <div class="pet-circle-wrap"><img src="https://images.unsplash.com/photo-1518717758536-85ae29035b6d?w=400&q=75&auto=format&fit=crop" alt="All Pets" style="object-position:center 0%;"/></div>
+        <div class="pet-name">All Pets</div><div class="pet-count">6,000+ items</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE BAND -->
+<div class="band" aria-hidden="true">
+  <div class="band-track">
+    <span class="band-item">Stars, stripes &amp; savings</span>
+    <span class="band-item">10× points on essentials</span>
+    <span class="band-item">Free same-day delivery</span>
+    <span class="band-item">11.7 million lives saved</span>
+    <span class="band-item">Expert care, every day</span>
+    <span class="band-item">Stars, stripes &amp; savings</span>
+    <span class="band-item">10× points on essentials</span>
+    <span class="band-item">Free same-day delivery</span>
+    <span class="band-item">11.7 million lives saved</span>
+    <span class="band-item">Expert care, every day</span>
+  </div>
+</div>
+
+<!-- DEALS -->
+<section class="section deals-section">
+  <div class="wrap">
+    <div class="section-header reveal">
+      <div class="section-label">Limited time offers</div>
+      <h2 class="section-title">Deals worth fetching</h2>
+    </div>
+    <div class="deals-grid">
+      <div class="deal-card reveal reveal-delay-1">
+        <div class="deal-img">
+          <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=700&q=80&auto=format&fit=crop" alt="Dog food bags"/>
+          <div class="deal-tag">10× Points</div>
+        </div>
+        <div class="deal-body">
+          <div class="deal-savings">20% back</div>
+          <p class="deal-desc">Earn 10× points on all large dry dog &amp; cat food, 10 lbs+. That's 20% back in savings.</p>
+          <div class="deal-link">Shop dog food <span>→</span></div>
+        </div>
+      </div>
+      <div class="deal-card reveal reveal-delay-2">
+        <div class="deal-img">
+          <img src="https://images.unsplash.com/photo-1495360010541-f48722b34f7d?w=700&q=80&auto=format&fit=crop" alt="Cat relaxing"/>
+          <div class="deal-tag">10× Points</div>
+        </div>
+        <div class="deal-body">
+          <div class="deal-savings">20% back</div>
+          <p class="deal-desc">10× points on all cat litter and all cat treats &amp; meal toppers through July 5.</p>
+          <div class="deal-link">Shop cat <span>→</span></div>
+        </div>
+      </div>
+      <div class="deal-card reveal reveal-delay-3">
+        <div class="deal-img">
+          <img src="https://images.unsplash.com/photo-1623387641168-d9803ddd3f35?w=700&q=80&auto=format&fit=crop" alt="Pet treats"/>
+          <div class="deal-tag">Sale</div>
+        </div>
+        <div class="deal-body">
+          <div class="deal-savings">Up to 40% off</div>
+          <p class="deal-desc">Selected toys, chews, trees, aquariums, beds and carriers — all discounted this week.</p>
+          <div class="deal-link">See all deals <span>→</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="more-deals">
+      <div class="mini-deal reveal reveal-delay-1">
+        <div class="mini-pct">40%</div><div class="mini-off">off</div>
+        <div class="mini-desc">Dog toys &amp; chews</div>
+      </div>
+      <div class="mini-deal reveal reveal-delay-2">
+        <div class="mini-pct">35%</div><div class="mini-off">off</div>
+        <div class="mini-desc">Cat trees &amp; scratchers</div>
+      </div>
+      <div class="mini-deal reveal reveal-delay-3">
+        <div class="mini-pct">30%</div><div class="mini-off">off</div>
+        <div class="mini-desc">Aquariums &amp; kits</div>
+      </div>
+      <div class="mini-deal reveal reveal-delay-4">
+        <div class="mini-pct">25%</div><div class="mini-off">off</div>
+        <div class="mini-desc">Beds, crates &amp; carriers</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUTRITION -->
+<section class="section nutrition-section">
+  <div class="wrap">
+    <div class="nutrition-inner">
+      <div class="nutrition-copy reveal">
+        <div class="section-label">Expert nutrition</div>
+        <h2 class="section-title">Upgrade your pet's bowl</h2>
+        <p class="section-sub">Real ingredients, vet-trusted formulas, and meals your pet will actually love. From dry kibble to fresh frozen.</p>
+        <a href="#" class="nutrition-link">Explore all nutrition <span>→</span></a>
+      </div>
+      <div class="nutrition-cards">
+        <div class="nutr-card reveal reveal-delay-1">
+          <div class="nutr-img"><img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=500&q=75&auto=format&fit=crop" alt="Dry food"/></div>
+          <div class="nutr-body"><div class="nutr-title">Dry Food</div><div class="nutr-sub">Thousands of formulas</div></div>
+        </div>
+        <div class="nutr-card reveal reveal-delay-2">
+          <div class="nutr-img"><img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=500&q=75&auto=format&fit=crop" alt="Fresh food"/></div>
+          <div class="nutr-body"><div class="nutr-title">Fresh &amp; Frozen</div><div class="nutr-sub">Real food, real results</div></div>
+        </div>
+        <div class="nutr-card reveal reveal-delay-3">
+          <div class="nutr-img"><img src="https://images.unsplash.com/photo-1568640347023-a616a30bc3bd?w=500&q=75&auto=format&fit=crop" alt="Wet food"/></div>
+          <div class="nutr-body"><div class="nutr-title">Wet &amp; Toppers</div><div class="nutr-sub">Add variety to every meal</div></div>
+        </div>
+        <div class="nutr-card reveal reveal-delay-4">
+          <div class="nutr-img"><img src="https://images.unsplash.com/photo-1623387641168-d9803ddd3f35?w=500&q=75&auto=format&fit=crop" alt="Treats"/></div>
+          <div class="nutr-body"><div class="nutr-title">Treats</div><div class="nutr-sub">Rewards they'll run for</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section services-section">
+  <div class="wrap">
+    <div class="section-header reveal" style="text-align:center;">
+      <div class="section-label" style="text-align:center;">In-store &amp; in-home</div>
+      <h2 class="section-title" style="text-align:center;">Caring for pets at every stage</h2>
+    </div>
+    <div class="services-grid">
+      <div class="svc-card reveal reveal-delay-1">
+        <div class="svc-img"><img src="https://images.unsplash.com/photo-1591946614720-90a587da4a36?w=600&q=75&auto=format&fit=crop" alt="Dog being groomed"/></div>
+        <div class="svc-body"><div class="svc-name">Grooming</div><div class="svc-desc">Baths, haircuts, nail trims &amp; more</div></div>
+      </div>
+      <div class="svc-card reveal reveal-delay-2">
+        <div class="svc-img"><img src="https://images.unsplash.com/photo-1558788353-f76d92427f16?w=600&q=75&auto=format&fit=crop" alt="Dog training"/></div>
+        <div class="svc-body"><div class="svc-name">Training</div><div class="svc-desc">Classes for every skill level</div></div>
+      </div>
+      <div class="svc-card reveal reveal-delay-3">
+        <div class="svc-img"><img src="https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?w=600&q=75&auto=format&fit=crop" alt="Vet checkup"/></div>
+        <div class="svc-body"><div class="svc-name">Veterinary</div><div class="svc-desc">Banfield &amp; VetIQ in-store clinics</div></div>
+      </div>
+      <div class="svc-card reveal reveal-delay-4">
+        <div class="svc-img"><img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=600&q=75&auto=format&fit=crop" alt="Dogs at day camp"/></div>
+        <div class="svc-body"><div class="svc-name">Boarding &amp; Day Camp</div><div class="svc-desc">PetsHotel — the stay they'll love</div></div>
+      </div>
+      <div class="svc-card reveal reveal-delay-5">
+        <div class="svc-img"><img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&q=75&auto=format&fit=crop" alt="Adoptable cat"/></div>
+        <div class="svc-body"><div class="svc-name">Adoption</div><div class="svc-desc">Find your new best friend</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BRANDS -->
+<section class="section brands-section">
+  <div class="wrap" style="text-align:center;">
+    <div class="reveal">
+      <div class="section-label">Trusted names</div>
+      <h2 class="section-title">Featured brands</h2>
+    </div>
+    <div class="brands-row reveal">
+      <div class="brand-pill">Purina</div>
+      <div class="brand-pill">Hill's Science</div>
+      <div class="brand-pill">Royal Canin</div>
+      <div class="brand-pill">Blue Buffalo</div>
+      <div class="brand-pill">Wellness</div>
+      <div class="brand-pill">KONG</div>
+      <div class="brand-pill">Authority</div>
+      <div class="brand-pill">Fancy Feast</div>
+    </div>
+  </div>
+</section>
+
+<!-- ANY WAY -->
+<section class="section anyway-section">
+  <div class="wrap">
+    <div class="section-header reveal" style="text-align:center;">
+      <div class="section-label" style="text-align:center;">Convenience is care</div>
+      <h2 class="section-title" style="color:var(--white);text-align:center;">Shop anything, any way.</h2>
+    </div>
+    <div class="ways-grid">
+      <div class="way-card reveal reveal-delay-1">
+        <div class="way-icon">⚡</div>
+        <div class="way-title">Same-Day Delivery</div>
+        <div class="way-desc">Order by 3 pm, get it today via DoorDash or Instacart.</div>
+      </div>
+      <div class="way-card reveal reveal-delay-2">
+        <div class="way-icon">🚗</div>
+        <div class="way-title">Curbside Pickup</div>
+        <div class="way-desc">Ready in 2 hours at your local store. Always free.</div>
+      </div>
+      <div class="way-card reveal reveal-delay-3">
+        <div class="way-icon">🔁</div>
+        <div class="way-title">Autoship &amp; Save</div>
+        <div class="way-desc">Save 5% and never run out of the essentials again.</div>
+      </div>
+      <div class="way-card reveal reveal-delay-4">
+        <div class="way-icon">🏬</div>
+        <div class="way-title">In-Store</div>
+        <div class="way-desc">1,600+ stores nationwide with expert staff ready to help.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo" style="font-size:24px;margin-bottom:16px;">
+          <span class="pet" style="color:#7ca8d8;">PET</span><span class="smart" style="color:var(--amber);">SMART</span>
+        </div>
+        <p>The expert destination for everything your pets need to live happier, healthier lives. 11.7 million shelter pets saved and counting.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Shop</h5>
+        <a href="#">Shop by Pet</a>
+        <a href="#">Shop by Brand</a>
+        <a href="#">Deals</a>
+        <a href="#">New Arrivals</a>
+        <a href="#">Autoship</a>
+      </div>
+      <div class="footer-col">
+        <h5>Services</h5>
+        <a href="#">Grooming</a>
+        <a href="#">Training</a>
+        <a href="#">Veterinary</a>
+        <a href="#">PetsHotel</a>
+        <a href="#">Adoption</a>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <a href="#">About PetSmart</a>
+        <a href="#">Careers</a>
+        <a href="#">PetSmart Charities</a>
+        <a href="#">Treats Rewards</a>
+        <a href="#">Accessibility</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 PetSmart LLC. All rights reserved.</div>
+      <div style="display:flex;gap:24px;">
+        <a href="#" style="color:rgba(255,255,255,.3);transition:color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.3)'">Privacy</a>
+        <a href="#" style="color:rgba(255,255,255,.3);transition:color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.3)'">Terms</a>
+        <a href="#" style="color:rgba(255,255,255,.3);transition:color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.3)'">Sitemap</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── SCROLL REVEAL ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) {
+        el.target.classList.add('in');
+        observer.unobserve(el.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ── STICKY HEADER SHADOW ──
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+</script>
+</body>
+</html>
